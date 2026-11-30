@@ -263,15 +263,15 @@ def header(data, portrait, frame):
     draw.text((472, 282), "Environment.", font=light, fill=TEXT)
     draw.line((472, 390, 1168, 390), fill=BORDER, width=1)
 
-    draw.text((472, 414), "By Brian (@linuxmobile) — Frontend",
+    draw.text((472, 414), "By Braian (@linuxmobile) — Systems",
               font=font("sans", 16, 700), fill=TEXT)
-    draw.text((472, 436), "Developer, Argentina.", font=font("sans", 16, 700), fill=TEXT)
+    draw.text((472, 436), "Engineer, Buenos Aires, AR.", font=font("sans", 16, 700), fill=TEXT)
     draw.text((472, 464), "bdiez19@gmail.com", font=font("sans", 16, 700), fill=TEXT)
 
     quote = font("italic", 23)
     for index, line in enumerate(wrap(
-        '"Code is not just functionality; it is a curated collection of logic '
-        'and craftsmanship designed to be read."', quote, 400)):
+        '"A system is not just a machine; it is a set of intentions made '
+        'reproducible."', quote, 400)):
         draw.text((780, 414 + index * 34), line, font=quote, fill=TEXT)
     return image
 
@@ -323,7 +323,7 @@ def projects(data, frame):
     image = new_canvas(height, frame, 0.55)
     draw = ImageDraw.Draw(image)
     draw.rectangle((0, 0, WIDTH - 1, height - 1), outline=BORDER, width=1)
-    tracked(draw, (28, 22), "01. — SECTION", font("mono", 15, 600), ACCENT, spacing=2)
+    tracked(draw, (28, 22), "01. — SELECTED WORK", font("mono", 15, 600), ACCENT, spacing=2)
 
     repos = data["pinned"]
     project_card(image, (24, 64, 584, 560), repos[0], featured=True)
@@ -412,13 +412,13 @@ def chronicle(data, frame):
     draw = ImageDraw.Draw(image)
     draw.rectangle((0, 0, WIDTH - 1, height - 1), outline=BORDER, width=1)
     chron = data["chronicle"]
-    tracked(draw, (28, 20), "03. — SECTION", font("mono", 15, 600), ACCENT, spacing=2)
+    tracked(draw, (28, 20), "03. — ACTIVITY LOG", font("mono", 15, 600), ACCENT, spacing=2)
 
     draw.text((28, 58), "The Chronicle", font=font("italic", 70, 700), fill=TEXT)
     subtitle = font("serif", 25)
     for index, line in enumerate(wrap(
-        "Visualizing the cadence of code. A timeline of open source contributions "
-        "and linguistic proficiency.", subtitle, 580)):
+        "A year in commits: open source work, language shifts, and the "
+        "systems built along the way.", subtitle, 580)):
         draw.text((30, 154 + index * 34), line, font=subtitle, fill=TEXT)
 
     volume_label = "TOTAL CONTRIBUTION VOLUME"
@@ -533,9 +533,9 @@ def footer(frame):
 
     tagline = font("italic", 40)
     for index, line in enumerate((
-        "Crafting digital environments",
-        "with a focus on typography and",
-        "negative space.",
+        "Building systems that stay quiet,",
+        "so the work above them can",
+        "be heard.",
     )):
         draw.text(((WIDTH - measure(line, tagline)) / 2, 244 + index * 42),
                   line, font=tagline, fill=TEXT)

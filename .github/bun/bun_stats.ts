@@ -181,7 +181,7 @@ export async function generateStats() {
       if (!repo) return null;
       return {
         title: repo.name,
-        description: repo.description,
+        description: configRepo.description || repo.description,
         language: repo.primaryLanguage?.name || "N/A",
         language_color: repo.primaryLanguage?.color || "#ccc",
         stars: repo.stargazerCount,

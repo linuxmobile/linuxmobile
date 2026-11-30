@@ -8,7 +8,7 @@
   "pinned": [
     {
       "title": "shin",
-      "description": "A study in structural evolution. An elegant NixOS environment designed to move with the rhythm of your creative core.",
+      "description": "Declarative by design. A reproducible NixOS system where every change is bootable, reviewable, and reversible.",
       "stars": 886,
       "topic": "NixOS Configuration Flake",
       "language": "Nix"
@@ -29,7 +29,7 @@
     },
     {
       "title": "kai",
-      "description": "A curated atelier for security research. Deciphering the anatomy of risk through a disciplined and reproducible toolkit.",
+      "description": "A reproducible lab for security research: isolated, instrumented, and disposable by design.",
       "stars": 14,
       "topic": "Cybersecurity Environment",
       "language": "Nix"
@@ -43,7 +43,7 @@
     },
     {
       "title": "hyprland-dots",
-      "description": "A soft-spoken desktop environment. Harmonizing Hyprland\u2019s logic with a gentle, minimalist aesthetic.",
+      "description": "A quiet desktop, declaratively tuned: Hyprland, minimal spacing, and no surprises.",
       "stars": 1697,
       "topic": "Hyprland Dotfiles",
       "language": "HTML"
