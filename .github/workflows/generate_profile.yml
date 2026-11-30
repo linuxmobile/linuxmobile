@@ -1,9 +1,9 @@
-name: Generate Profile Portfolio
+name: Generate Profile Artwork
 
 on:
   schedule:
     - cron: "0 0 * * *" # Daily at midnight
-  workflow_dispatch: # Allow manual trigger
+  workflow_dispatch:
 
 jobs:
   build:
@@ -19,27 +19,31 @@ jobs:
         with:
           bun-version: latest
 
-      - name: Setup Chrome
-        uses: browser-actions/setup-chrome@v1
-        id: setup-chrome
+      - name: Setup Python
+        uses: actions/setup-python@v5
         with:
-          chrome-version: stable
+          python-version: "3.12"
 
-      - name: Install dependencies
+      - name: Install Bun dependencies
         run: bun install
         working-directory: .github/bun
 
-      - name: Run Export Script
-        run: bun run export
+      - name: Install Python dependencies
+        run: pip install -r .github/py/requirements.txt
+
+      - name: Fetch GitHub statistics
+        run: bun run stats
         working-directory: .github/bun
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PUPPETEER_EXECUTABLE_PATH: ${{ steps.setup-chrome.outputs.chrome-path }}
+
+      - name: Render animated artwork blocks
+        run: python .github/py/render.py --data .github/bun/data.json --out assets
 
       - name: Commit and push changes
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          git add profile.svg
-          git commit -m "chore: update profile portfolio SVG" || echo "No changes to commit"
+          git add assets/*.gif
+          git commit -m "chore: update profile artwork" || echo "No changes to commit"
           git push

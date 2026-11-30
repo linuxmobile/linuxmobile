@@ -2,12 +2,6 @@
 import { file } from "bun";
 import { config } from "./config";
 
-const token = process.env.TOKEN || process.env.GITHUB_TOKEN;
-if (!token) {
-  console.error("GITHUB_TOKEN is missing!");
-  process.exit(1);
-}
-
 const username = config.username;
 
 const now = new Date();
@@ -135,6 +129,10 @@ function getActivityType(language: string | null): string {
 }
 
 async function fetchData(username: string) {
+  const token = process.env.TOKEN || process.env.GITHUB_TOKEN;
+  if (!token) {
+    throw new Error("GITHUB_TOKEN is missing!");
+  }
   const response = await fetch("https://api.github.com/graphql", {
     method: "POST",
     headers: {

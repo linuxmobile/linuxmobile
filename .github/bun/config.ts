@@ -27,6 +27,6 @@ export const config = {
     },
   ],
   chronicle: {
-    stack: ["NixOS", "Niri", "Noctalia", "Neovim", "Foot"],
+    stack: ["CachyOS", "Umbriel", "Noctalia", "Helix", "Monstar"],
   },
 };
