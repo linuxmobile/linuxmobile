@@ -124,6 +124,16 @@ def fit_chips(items, max_width, gap=4):
     return face, widths, 4, 2
 
 
+def star_icon(draw, cx, cy, radius, color):
+    """A small five-point star, centred on (cx, cy)."""
+    points = []
+    for index in range(10):
+        angle = -math.pi / 2 + index * math.pi / 5
+        r = radius if index % 2 == 0 else radius * 0.45
+        points.append((cx + r * math.cos(angle), cy + r * math.sin(angle)))
+    draw.polygon(points, fill=color)
+
+
 def panel(image, box, alpha=205, fill=PANEL, border=BORDER, width=1):
     x0, y0, x1, y1 = box
     patch = Image.new("RGBA", (x1 - x0, y1 - y0), hex_rgb(fill) + (alpha,))
@@ -217,8 +227,8 @@ def header(data, portrait, frame):
     generated = data.get("generated_on")
     today = datetime.strptime(generated, "%Y-%m-%d") if generated else datetime.now()
     date = f"{today:%b} {today.day} — NO. {today.timetuple().tm_yday}".upper()
-    face = font("mono", 15)
-    draw.text((WIDTH - 28 - measure(date, face), 26), date, font=face, fill=MUTED)
+    face = font("mono", 16)
+    draw.text((WIDTH - 28 - measure(date, face), 25), date, font=face, fill=MUTED)
 
     panel(image, (60, 48, 380, 368), alpha=235)
     paint_portrait(image, portrait, (76, 64, 364, 352), frame,
@@ -227,20 +237,24 @@ def header(data, portrait, frame):
 
     draw.line((76, 386, 364, 386), fill=BORDER, width=1)
     draw.line((76, 444, 364, 444), fill=BORDER, width=1)
-    for x, value, label in ((76, data["hero"]["total_repos"], "REPOS"),
-                            (172, stars(data["hero"]["total_stars"]), "STARS"),
-                            (268, data["hero"]["total_followers"], "READERS")):
-        glass_panel(image, (x, 390, x + 80, 438), alpha=205, blur=2.4,
+    tile_w, tile_gap = 92, 6
+    counter_xs = [76 + index * (tile_w + tile_gap) for index in range(3)]
+    counter_values = ((data["hero"]["total_repos"], "REPOS"),
+                       (stars(data["hero"]["total_stars"]), "STARS"),
+                       (data["hero"]["total_followers"], "READERS"))
+    for x, (value, label) in zip(counter_xs, counter_values):
+        glass_panel(image, (x, 390, x + tile_w, 438), alpha=205, blur=2.4,
                     grain=4, border="#173a45")
         value_face = font("sans", 21, 700)
-        label_face = font("mono", 11)
+        label_face = font("mono", 12)
         draw.text((x + 10, 393), str(value), font=value_face, fill=TEXT)
-        draw.text((x + 10, 420), label, font=label_face, fill=MUTED)
-    for x in (164, 260):
-        draw.line((x, 396, x, 432), fill=BORDER, width=1)
+        draw.text((x + 10, 418), label, font=label_face, fill=MUTED)
+    for x in counter_xs[:-1]:
+        divider = x + tile_w + tile_gap // 2
+        draw.line((divider, 396, divider, 432), fill=BORDER, width=1)
 
-    face = font("mono", 15, 600)
-    tracked(draw, (472, 62), "PROFILE / EDITORIAL", face, ACCENT, spacing=2)
+    face = font("mono", 16, 600)
+    tracked(draw, (472, 61), "PROFILE / EDITORIAL", face, ACCENT, spacing=2)
 
     headline = font("serif", 84, 700)
     draw.text((472, 104), "Building the", font=headline, fill=TEXT)
@@ -250,9 +264,9 @@ def header(data, portrait, frame):
     draw.line((472, 390, 1168, 390), fill=BORDER, width=1)
 
     draw.text((472, 414), "By Brian (@linuxmobile) — Frontend",
-              font=font("sans", 15, 700), fill=TEXT)
-    draw.text((472, 436), "Developer, Argentina.", font=font("sans", 15, 700), fill=TEXT)
-    draw.text((472, 464), "bdiez19@gmail.com", font=font("sans", 15, 700), fill=TEXT)
+              font=font("sans", 16, 700), fill=TEXT)
+    draw.text((472, 436), "Developer, Argentina.", font=font("sans", 16, 700), fill=TEXT)
+    draw.text((472, 464), "bdiez19@gmail.com", font=font("sans", 16, 700), fill=TEXT)
 
     quote = font("italic", 23)
     for index, line in enumerate(wrap(
@@ -270,22 +284,24 @@ def project_card(image, box, repo, featured=False):
     glass_panel(image, box, alpha=215, blur=3.2, grain=5)
     x0, y0, x1, y1 = box
     draw = ImageDraw.Draw(image)
-    topic = font("mono", 13 if featured else 11, 600)
+    text_size = 14 if featured else 12
+    topic = font("mono", text_size, 600)
     tracked(draw, (x0 + 24, y0 + 22), repo["topic"].upper(), topic, MUTED, spacing=2)
     count = stars(repo["stars"])
-    star_face = font("mono", 13 if featured else 11)
+    star_face = font("mono", text_size)
     count_width = measure(count, star_face)
-    start = x1 - 24 - count_width - 12
-    draw.polygon([(start + 4, y0 + 25), (start + 8, y0 + 29),
-                  (start + 4, y0 + 33), (start, y0 + 29)], fill=MUTED)
-    draw.text((start + 12, y0 + 22), count, font=star_face, fill=MUTED)
+    icon_r = 5 if featured else 4
+    icon_w = icon_r * 2
+    start = x1 - 24 - count_width - icon_w - 6
+    star_icon(draw, start + icon_r, y0 + 31, icon_r, MUTED)
+    draw.text((start + icon_w + 6, y0 + 21), count, font=star_face, fill=MUTED)
 
-    title_size = 80 if featured else 42
+    title_size = 81 if featured else 43
     title_face = font("serif", title_size, 400)
     draw.text((x0 + 24, y0 + (66 if featured else 54)), repo["title"],
               font=title_face, fill=TEXT)
 
-    desc_face = font("sans", 19 if featured else 14)
+    desc_face = font("sans", 19 if featured else 15)
     top = y0 + (192 if featured else 122)
     if featured:
         draw.line((x0 + 24, top, x0 + 24, top + 84), fill=ACCENT, width=2)
@@ -298,7 +314,7 @@ def project_card(image, box, repo, featured=False):
         for index, line in enumerate(lines[:2]):
             draw.text((x0 + 24, top + index * 22), line, font=desc_face, fill=TEXT)
 
-    lang_face = font("mono", 13 if featured else 11)
+    lang_face = font("mono", text_size)
     draw.text((x0 + 24, y1 - 34), repo["language"], font=lang_face, fill=MUTED)
 
 
@@ -307,7 +323,7 @@ def projects(data, frame):
     image = new_canvas(height, frame, 0.55)
     draw = ImageDraw.Draw(image)
     draw.rectangle((0, 0, WIDTH - 1, height - 1), outline=BORDER, width=1)
-    tracked(draw, (28, 22), "01. — SECTION", font("mono", 14, 600), ACCENT, spacing=2)
+    tracked(draw, (28, 22), "01. — SECTION", font("mono", 15, 600), ACCENT, spacing=2)
 
     repos = data["pinned"]
     project_card(image, (24, 64, 584, 560), repos[0], featured=True)
@@ -354,7 +370,7 @@ def draw_timeline(image, data, box, frame):
             cy = y1 - 18 - (ri + 0.5) * step_y
             dot_cluster(draw, cx, cy, char, color, dot_face, gap=3)
 
-    month_face = font("mono", 11, 600)
+    month_face = font("mono", 12, 600)
     last_month = timeline[0]["date"][5:7]
     for index, day in enumerate(timeline):
         if index % 7:
@@ -369,7 +385,7 @@ def draw_timeline(image, data, box, frame):
         if x + measure(label, month_face) < x1:
             draw.text((x, y1 + 10), label, font=month_face, fill=MUTED)
 
-    tooltip_face = font("mono", 13)
+    tooltip_face = font("mono", 14)
     placements = [(-74, -62), (-74, 18), (-74, -58)]
     for activity, (dx, dy) in zip(data["chronicle"]["top_activities"], placements):
         date = activity["date"]
@@ -396,7 +412,7 @@ def chronicle(data, frame):
     draw = ImageDraw.Draw(image)
     draw.rectangle((0, 0, WIDTH - 1, height - 1), outline=BORDER, width=1)
     chron = data["chronicle"]
-    tracked(draw, (28, 20), "03. — SECTION", font("mono", 14, 600), ACCENT, spacing=2)
+    tracked(draw, (28, 20), "03. — SECTION", font("mono", 15, 600), ACCENT, spacing=2)
 
     draw.text((28, 58), "The Chronicle", font=font("italic", 70, 700), fill=TEXT)
     subtitle = font("serif", 25)
@@ -406,7 +422,7 @@ def chronicle(data, frame):
         draw.text((30, 154 + index * 34), line, font=subtitle, fill=TEXT)
 
     volume_label = "TOTAL CONTRIBUTION VOLUME"
-    volume_face = font("mono", 13, 600)
+    volume_face = font("mono", 14, 600)
     draw.text((1172 - measure(volume_label, volume_face), 122),
               volume_label, font=volume_face, fill=MUTED)
     value = str(chron["total_contribution_volume"])
@@ -430,8 +446,8 @@ def chronicle(data, frame):
         y = 396 + index * 84
         draw.text((44, y), lang["name"], font=font("serif", 22, 700), fill=TEXT)
         percent = f"{lang['percent']}%"
-        draw.text((354 - measure(percent, font("mono", 13)), y + 8), percent,
-                  font=font("mono", 13), fill=MUTED)
+        draw.text((354 - measure(percent, font("mono", 14)), y + 8), percent,
+                  font=font("mono", 14), fill=MUTED)
         filled = round(dot_count * lang["percent"] / 100)
         for dot in range(dot_count):
             glow = max(0.0, 1.0 - abs(dot - sweep) / 3.0)
@@ -444,7 +460,7 @@ def chronicle(data, frame):
                 color = "#356f82" if glow > 0.5 else "#1c3b44"
             dot_cluster(draw, 49 + dot * 10, y + 40, char, color, dot_face, gap=2)
     draw.line((44, 826, 354, 826), fill=BORDER, width=1)
-    tracked(draw, (44, 840), "CORE STACK (DETECTED)", font("mono", 11), MUTED, spacing=1)
+    tracked(draw, (44, 840), "CORE STACK (DETECTED)", font("mono", 12), MUTED, spacing=1)
     x = 44
     chip_face, chip_widths, chip_pad, chip_gap = fit_chips(
         chron["stack"], 354 - 44)
@@ -458,7 +474,7 @@ def chronicle(data, frame):
     draw.text((412, 306), "The Timeline.", font=font("italic", 30), fill=TEXT)
     for label, value, x in (("CURRENT STREAK", f"{chron['current_streak']} Days", 760),
                             ("PEAK ACTIVITY", chron["peak_activity_day"]["date"], 980)):
-        face = font("mono", 12, 600)
+        face = font("mono", 13, 600)
         draw.text((x, 306), label, font=face, fill=MUTED)
         draw.text((x, 330), value, font=font("sans", 22, 700), fill=TEXT)
     draw.line((412, 372, 1154, 372), fill=BORDER, width=1)
@@ -482,7 +498,7 @@ def chronicle(data, frame):
     draw.text((1158, 704), "⚡", font=font("sans", 22), fill=ACCENT)
     draw.text((808, 754), chron["most_productive_day"],
               font=font("italic", 38, 700), fill=TEXT)
-    tracked(draw, (808, 848), "BASED ON COMMIT HISTORY", font("mono", 11), MUTED, spacing=1)
+    tracked(draw, (808, 848), "BASED ON COMMIT HISTORY", font("mono", 12), MUTED, spacing=1)
     return image
 
 
@@ -511,8 +527,8 @@ def footer(frame):
     draw.ellipse((592, 166, 608, 198), outline=ACCENT, width=1)
     draw.line((584, 182, 616, 182), fill=ACCENT, width=1)
     place = "PUBLISHED IN BUENOS AIRES, AR"
-    place_face = font("mono", 13, 600)
-    draw.text(((WIDTH - tracked_width(place, place_face, 2)) / 2, 216),
+    place_face = font("mono", 14, 600)
+    draw.text(((WIDTH - tracked_width(place, place_face, 2)) / 2, 212),
               place, font=place_face, fill=MUTED)
 
     tagline = font("italic", 40)
@@ -526,10 +542,10 @@ def footer(frame):
     draw.line((24, 418, 1176, 418), fill=BORDER, width=1)
     ascii_ribbon(image, frame, 392, x0=360, x1=840, step=12)
     draw.text((32, 428), "BUILT WITH PYTHON & PILLOW — V2.0.0",
-              font=font("mono", 11), fill=MUTED)
+              font=font("mono", 12), fill=MUTED)
     copyright = "© 2026 Linuxmobile. Open Source."
-    draw.text((1170 - measure(copyright, font("mono", 11)), 428), copyright,
-              font=font("mono", 11), fill=MUTED)
+    draw.text((1170 - measure(copyright, font("mono", 12)), 428), copyright,
+              font=font("mono", 12), fill=MUTED)
     draw.rectangle((0, height - 8, WIDTH, height), fill="#000000")
     return image
 
