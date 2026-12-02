@@ -85,13 +85,7 @@
         "color": "#000080"
       }
     ],
-    "stack": [
-      "CachyOS",
-      "Umbriel",
-      "Noctalia",
-      "Helix",
-      "Monstar"
-    ],
+    "stack": ["CachyOS", "Umbriel", "Noctalia", "Helix", "Monstar"],
     "top_activities": [
       {
         "date": "Nov 20",

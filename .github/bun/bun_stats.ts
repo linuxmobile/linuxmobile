@@ -5,22 +5,10 @@ import { config } from "./config";
 const username = config.username;
 
 const now = new Date();
-const currentYearStart = new Date(
-  now.getFullYear() - 1,
-  now.getMonth() + 1,
-  1,
-).toISOString();
+const currentYearStart = new Date(now.getFullYear() - 1, now.getMonth() + 1, 1).toISOString();
 const currentYearEnd = now.toISOString();
-const lastYearStart = new Date(
-  now.getFullYear() - 2,
-  now.getMonth() + 1,
-  1,
-).toISOString();
-const lastYearEnd = new Date(
-  now.getFullYear() - 1,
-  now.getMonth() + 1,
-  0,
-).toISOString();
+const lastYearStart = new Date(now.getFullYear() - 2, now.getMonth() + 1, 1).toISOString();
+const lastYearEnd = new Date(now.getFullYear() - 1, now.getMonth() + 1, 0).toISOString();
 
 const pinnedReposQuery = config.pinned
   .map(
@@ -248,9 +236,7 @@ export async function generateStats() {
   }
 
   let peakDay = { date: "", contributionCount: 0 };
-  const sortedDays = [...days].sort(
-    (a: any, b: any) => b.contributionCount - a.contributionCount,
-  );
+  const sortedDays = [...days].sort((a: any, b: any) => b.contributionCount - a.contributionCount);
   if (sortedDays.length > 0) {
     peakDay = sortedDays[0];
   }
@@ -264,9 +250,7 @@ export async function generateStats() {
   }));
 
   const currentMonthIdx = new Date().getMonth();
-  const currentDays = days.filter(
-    (d: any) => new Date(d.date).getMonth() === currentMonthIdx,
-  );
+  const currentDays = days.filter((d: any) => new Date(d.date).getMonth() === currentMonthIdx);
 
   const dayCounts: Record<number, number> = {
     0: 0,
@@ -281,15 +265,7 @@ export async function generateStats() {
     dayCounts[d.weekday] += d.contributionCount;
   });
 
-  const daysOfWeek = [
-    "Sunday",
-    "Monday",
-    "Tuesday",
-    "Wednesday",
-    "Thursday",
-    "Friday",
-    "Saturday",
-  ];
+  const daysOfWeek = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
   let bestDay = daysOfWeek[new Date().getDay()];
   let maxCount = -1;
   Object.keys(dayCounts).forEach((key) => {
@@ -304,21 +280,18 @@ export async function generateStats() {
   const repoLanguages: Record<string, string> = {};
 
   if (user.currentYear.commitContributionsByRepository) {
-    user.currentYear.commitContributionsByRepository.forEach(
-      (repoContrib: any) => {
-        const repoName = repoContrib.repository.name;
-        const lang = repoContrib.repository.primaryLanguage?.name || null;
-        if (lang) repoLanguages[repoName] = lang;
+    user.currentYear.commitContributionsByRepository.forEach((repoContrib: any) => {
+      const repoName = repoContrib.repository.name;
+      const lang = repoContrib.repository.primaryLanguage?.name || null;
+      if (lang) repoLanguages[repoName] = lang;
 
-        repoContrib.contributions.nodes.forEach((node: any) => {
-          const date = new Date(node.occurredAt);
-          if (date.getMonth() === currentMonthIdx) {
-            repoCounts[repoName] =
-              (repoCounts[repoName] || 0) + node.commitCount;
-          }
-        });
-      },
-    );
+      repoContrib.contributions.nodes.forEach((node: any) => {
+        const date = new Date(node.occurredAt);
+        if (date.getMonth() === currentMonthIdx) {
+          repoCounts[repoName] = (repoCounts[repoName] || 0) + node.commitCount;
+        }
+      });
+    });
   }
 
   const focusSorted = Object.entries(repoCounts).sort((a, b) => b[1] - a[1]);

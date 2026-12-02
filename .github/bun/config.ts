@@ -4,7 +4,8 @@ export const config = {
     {
       name: "shin",
       topic: "NixOS Configuration Flake",
-      description: "Declarative by design. A reproducible NixOS system where every change is bootable, reviewable, and reversible.",
+      description:
+        "Declarative by design. A reproducible NixOS system where every change is bootable, reviewable, and reversible.",
     },
     {
       name: "oxicord",
@@ -17,7 +18,8 @@ export const config = {
     {
       name: "kai",
       topic: "Cybersecurity Environment",
-      description: "A reproducible lab for security research: isolated, instrumented, and disposable by design.",
+      description:
+        "A reproducible lab for security research: isolated, instrumented, and disposable by design.",
     },
     {
       name: "tsumugu",
@@ -26,7 +28,8 @@ export const config = {
     {
       name: "hyprland-dots",
       topic: "Hyprland Dotfiles",
-      description: "A quiet desktop, declaratively tuned: Hyprland, minimal spacing, and no surprises.",
+      description:
+        "A quiet desktop, declaratively tuned: Hyprland, minimal spacing, and no surprises.",
     },
   ],
   chronicle: {

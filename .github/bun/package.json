@@ -1,7 +1,7 @@
 {
   "name": "bun-profile-stats",
-  "module": "bun_stats.ts",
   "type": "module",
+  "module": "bun_stats.ts",
   "scripts": {
     "stats": "bun run bun_stats.ts"
   }
